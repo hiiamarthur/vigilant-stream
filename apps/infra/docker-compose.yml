@@ -13,8 +13,7 @@ services:
       start_period: 10s
   emitter:
     build: ../emitter
-    ports:
-      - "8000:8000"
+    # Port mapping removed to allow scaling - access via nginx on port 80
     environment:
       - RABBITMQ_HOST=rabbitmq
     depends_on:
