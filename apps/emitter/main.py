@@ -2,9 +2,10 @@ import json
 import pika
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
-
+import os
 from Model.RiskSignal import RiskSignal
 
+RABBITMQ_HOST = os.getenv("RABBITMQ_HOST", "localhost")
 app = FastAPI(
     title="VigilantStream Emitter",
     description="A high-concurrent producer generating mock IP/Risk telemetry.",
@@ -13,7 +14,9 @@ app = FastAPI(
 
 def send_to_broker(message: dict):
     try:
-        connection = pika.BlockingConnection(pika.ConnectionParameters(host="localhost"))
+        connection = pika.BlockingConnection(
+            pika.ConnectionParameters(host=RABBITMQ_HOST)
+        )
         channel = connection.channel()
         # Declare queue to ensure it exists
         channel.queue_declare(queue="risk_signals", durable=True)
