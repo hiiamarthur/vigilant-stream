@@ -1,11 +1,14 @@
 import json
 import pika
+import socket
+import os
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
-import os
 from Model.RiskSignal import RiskSignal
 
 RABBITMQ_HOST = os.getenv("RABBITMQ_HOST", "localhost")
+INSTANCE_ID = socket.gethostname()
+
 app = FastAPI(
     title="VigilantStream Emitter",
     description="A high-concurrent producer generating mock IP/Risk telemetry.",
@@ -33,6 +36,15 @@ def send_to_broker(message: dict):
         )
 
 
+@app.get("/health")
+def health_check():
+    return {
+        "status": "healthy",
+        "instance": INSTANCE_ID,
+        "rabbitmq_host": RABBITMQ_HOST
+    }
+
+
 @app.post("/ingest")
 def ingest_risk_signal(signal: RiskSignal):
     try:
@@ -42,6 +54,7 @@ def ingest_risk_signal(signal: RiskSignal):
             "status": "success",
             "data": data,
             "message": "Risk signal sent to broker",
+            "instance": INSTANCE_ID,
         }
     except Exception as e:
         raise HTTPException(
