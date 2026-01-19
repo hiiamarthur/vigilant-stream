@@ -14,7 +14,7 @@ defmodule Processor.MixProject do
   # Run "mix help compile.app" to learn about applications.
   def application do
     [
-      extra_applications: [:logger],
+      extra_applications: [:logger, :runtime_tools, :wx, :observer],
       mod: {Processor.Application, []}
     ]
   end
@@ -22,8 +22,14 @@ defmodule Processor.MixProject do
   # Run "mix help deps" to learn about dependencies.
   defp deps do
     [
-      # {:dep_from_hexpm, "~> 0.3.0"},
-      # {:dep_from_git, git: "https://github.com/elixir-lang/my_dep.git", tag: "0.1.0"}
+      # Core Broadway for stream processing
+      {:broadway, "~> 1.0"},
+      # JSON encoding/decoding
+      {:jason, "~> 1.4"},
+      # HTTP client for RabbitMQ API
+      {:httpoison, "~> 2.0"},
+      # RabbitMQ adapter (may have compilation issues with OTP 28)
+      # {:broadway_rabbitmq, "~> 0.7.0"}
     ]
   end
 end
