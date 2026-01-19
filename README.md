@@ -1,6 +1,6 @@
 # VigilantStream
 
-A distibuted, risk ingestion mock engine designed toprocess high-velocity securit signals.
+A distributed, risk ingestion mock engine designed to process high-velocity security signals.
 
 ## Infrastructure
 - **Emitter (fastAPI):** A high-concurrent producer generating mock IP/Risk telemetry.

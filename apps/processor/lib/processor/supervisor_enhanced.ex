@@ -32,8 +32,7 @@ defmodule Processor.SupervisorEnhanced do
     opts = [
       strategy: :one_for_one,
       max_restarts: 10,        # Allow up to 10 restarts
-      max_seconds: 60,         # Within 60 seconds
-      name: __MODULE__
+      max_seconds: 60          # Within 60 seconds
     ]
 
     Supervisor.init(children, opts)
@@ -48,7 +47,7 @@ defmodule Processor.SupervisorEnhanced do
     IO.puts("\n🏗️  SUPERVISOR STATUS")
     IO.puts("=" <> String.duplicate("=", 50))
 
-    Enum.each(children, fn {id, pid, type, modules} ->
+    Enum.each(children, fn {id, pid, type, _modules} ->
       status = if is_pid(pid), do: "✅ Running", else: "❌ Not running"
       IO.puts("#{status} #{id} (#{type}) - #{inspect(pid)}")
 

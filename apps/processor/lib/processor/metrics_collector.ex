@@ -188,12 +188,12 @@ defmodule Processor.MetricsCollector do
   defp check_and_alert_on_metrics(metrics) do
     # Alert on high memory usage
     if metrics.system_metrics.total_memory_mb > 512 do
-      Logger.warn("[METRICS ALERT] High memory usage: #{metrics.system_metrics.total_memory_mb}MB")
+      Logger.warning("[METRICS ALERT] High memory usage: #{metrics.system_metrics.total_memory_mb}MB")
     end
 
     # Alert on high process count
     if metrics.system_metrics.process_count > 10000 do
-      Logger.warn("[METRICS ALERT] High process count: #{metrics.system_metrics.process_count}")
+      Logger.warning("[METRICS ALERT] High process count: #{metrics.system_metrics.process_count}")
     end
 
     # Alert on unhealthy status
@@ -206,7 +206,7 @@ defmodule Processor.MetricsCollector do
     if total_messages > 100 do
       failure_rate = metrics.resilience_metrics.messages_failed / total_messages
       if failure_rate > 0.05 do  # >5% failure rate
-        Logger.warn("[METRICS ALERT] High failure rate: #{Float.round(failure_rate * 100, 1)}%")
+        Logger.warning("[METRICS ALERT] High failure rate: #{Float.round(failure_rate * 100, 1)}%")
       end
     end
 
@@ -215,7 +215,7 @@ defmodule Processor.MetricsCollector do
       Logger.error("[METRICS ALERT] Broadway consumer not running")
     else
       if metrics.broadway_metrics.message_queue_len > 500 do
-        Logger.warn("[METRICS ALERT] Broadway queue backed up: #{metrics.broadway_metrics.message_queue_len}")
+        Logger.warning("[METRICS ALERT] Broadway queue backed up: #{metrics.broadway_metrics.message_queue_len}")
       end
     end
   end

@@ -8,9 +8,12 @@ defmodule Processor.Application do
   @impl true
   def start(_type, _args) do
     children = [
-      # Starts a worker by calling: Processor.Worker.start_link(arg)
-      # {Processor.Worker, arg}
-      {Processor.SupervisorEnhanced, []}
+      # Enhanced supervisor with fault tolerance, back pressure, and monitoring
+      # This replaces the basic consumer with a comprehensive resilience system
+      {Processor.SupervisorEnhanced, []},
+      {Phoenix.PubSub, name: Processor.PubSub},
+      {ProcessorWeb.Endpoint, []}
+
     ]
 
     # See https://hexdocs.pm/elixir/Supervisor.html

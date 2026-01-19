@@ -37,7 +37,7 @@ defmodule Processor.ResilienceManager do
 
   @impl true
   def handle_info({:DOWN, _ref, :process, _pid, _reason}, state) do
-    Logger.warn("[RESILIENCE] Process died, but continuing...")
+    Logger.warning("[RESILIENCE] Process died, but continuing...")
     {:noreply, state}
   end
 

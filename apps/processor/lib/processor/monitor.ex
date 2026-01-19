@@ -55,7 +55,7 @@ defmodule Processor.Monitor do
   def show_children do
     children = Supervisor.which_children(Processor.Supervisor)
     IO.puts("\nSupervised children:")
-    Enum.each(children, fn {id, pid, type, modules} ->
+    Enum.each(children, fn {id, pid, type, _modules} ->
       status = if pid == :undefined, do: "❌", else: "✅"
       IO.puts("  #{status} #{id} (#{type}) - #{inspect(pid)}")
     end)

@@ -30,6 +30,13 @@ defmodule Processor.MixProject do
       {:httpoison, "~> 2.0"},
       # RabbitMQ adapter (may have compilation issues with OTP 28)
       # {:broadway_rabbitmq, "~> 0.7.0"}
+      # Phoenix web framework
+      {:phoenix, "~> 1.7"},
+      {:phoenix_live_view, "~> 0.20.0"},
+      {:phoenix_pubsub, "~> 2.1"},
+      {:plug_cowboy, "~> 2.6"},
+      {:plug, "~> 1.14"},
+
     ]
   end
 end

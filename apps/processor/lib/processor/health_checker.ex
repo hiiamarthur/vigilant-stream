@@ -44,7 +44,7 @@ defmodule Processor.HealthChecker do
     end
 
     # Perform health checks
-    {new_status, new_failures} = perform_health_checks(state.consecutive_failures)
+    {_new_status, new_failures} = perform_health_checks(state.consecutive_failures)
 
     # Determine overall health
     health_status = if new_failures >= @unhealthy_threshold, do: :unhealthy, else: :healthy
@@ -94,7 +94,7 @@ defmodule Processor.HealthChecker do
     failed_checks = Enum.count(checks, &(&1 == :failed))
 
     if failed_checks > 0 do
-      Logger.warn("[HEALTH] #{failed_checks} health checks failed")
+      Logger.warning("[HEALTH] #{failed_checks} health checks failed")
       {failed_checks, current_failures + 1}
     else
       Logger.debug("[HEALTH] All health checks passed")
@@ -115,7 +115,7 @@ defmodule Processor.HealthChecker do
           info ->
             # Check if message queue is not backed up
             if info[:message_queue_len] > 1000 do
-              Logger.warn("[HEALTH] Broadway consumer queue backed up: #{info[:message_queue_len]}")
+              Logger.warning("[HEALTH] Broadway consumer queue backed up: #{info[:message_queue_len]}")
               :failed
             else
               :passed
@@ -134,7 +134,7 @@ defmodule Processor.HealthChecker do
         {:ok, %HTTPoison.Response{status_code: 200}} ->
           :passed
         {:ok, %HTTPoison.Response{status_code: code}} ->
-          Logger.warn("[HEALTH] RabbitMQ API returned status #{code}")
+          Logger.warning("[HEALTH] RabbitMQ API returned status #{code}")
           :failed
         {:error, reason} ->
           Logger.error("[HEALTH] Failed to connect to RabbitMQ: #{inspect(reason)}")
@@ -174,10 +174,10 @@ defmodule Processor.HealthChecker do
     # Alert if using more than 1GB total or 500MB for processes
     cond do
       total_mb > 1024 ->
-        Logger.warn("[HEALTH] High total memory usage: #{total_mb}MB")
+        Logger.warning("[HEALTH] High total memory usage: #{total_mb}MB")
         :failed
       process_mb > 512 ->
-        Logger.warn("[HEALTH] High process memory usage: #{process_mb}MB")
+        Logger.warning("[HEALTH] High process memory usage: #{process_mb}MB")
         :failed
       true ->
         :passed
@@ -195,7 +195,7 @@ defmodule Processor.HealthChecker do
       if total > 100 do
         failure_rate = failed / total
         if failure_rate > 0.1 do
-          Logger.warn("[HEALTH] High message failure rate: #{Float.round(failure_rate * 100, 1)}%")
+          Logger.warning("[HEALTH] High message failure rate: #{Float.round(failure_rate * 100, 1)}%")
           :failed
         else
           :passed
@@ -205,13 +205,13 @@ defmodule Processor.HealthChecker do
       end
     rescue
       _ ->
-        Logger.warn("[HEALTH] Could not check message processing rate")
+        Logger.warning("[HEALTH] Could not check message processing rate")
         :passed  # Don't fail if we can't get metrics
     end
   end
 
   defp handle_status_change(old_status, new_status) do
-    Logger.warn("[HEALTH] Status changed: #{old_status} -> #{new_status}")
+    Logger.warning("[HEALTH] Status changed: #{old_status} -> #{new_status}")
 
     case new_status do
       :unhealthy ->

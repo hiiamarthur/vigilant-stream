@@ -89,7 +89,7 @@ defmodule Processor.Consumer do
   Handle batched messages for both :default and :storage batchers
   """
   @impl true
-  def handle_batch(batcher, messages, batch_info, context) when batcher in [:default, :storage] do
+  def handle_batch(batcher, messages, batch_info, _context) when batcher in [:default, :storage] do
     IO.puts("\n🗂️  [BROADWAY BATCH] Processing batch of #{length(messages)} messages (batcher: #{batcher})")
     IO.puts("📋 [BROADWAY BATCH] Batch info: #{inspect(batch_info)}")
 

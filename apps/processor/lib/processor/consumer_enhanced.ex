@@ -74,19 +74,19 @@ defmodule Processor.ConsumerEnhanced do
   """
   @impl true
   def handle_message(:default, %Message{} = message, context) do
-    # Add retry tracking
-    retry_count = Map.get(context, :retry_count, 0)
+    # Add retry tracking - handle case where context might be :context_not_set
+    retry_count = if is_map(context), do: Map.get(context, :retry_count, 0), else: 0
 
     Logger.info("[BROADWAY] Processing message (attempt #{retry_count + 1}/#{@max_retries + 1})")
 
     # Check circuit breaker
     if circuit_breaker_open?() do
-      Logger.warn("[CIRCUIT BREAKER] Circuit is open, rejecting message")
+      Logger.warninging("[CIRCUIT BREAKER] Circuit is open, rejecting message")
       Message.failed(message, :circuit_breaker_open)
     else
       # Rate limiting check
       if rate_limit_exceeded?() do
-        Logger.warn("[RATE LIMIT] Rate limit exceeded, requeuing message")
+        Logger.warninging("[RATE LIMIT] Rate limit exceeded, requeuing message")
         Process.sleep(100)  # Small backoff
         message  # Reprocess later
       else
@@ -115,7 +115,7 @@ defmodule Processor.ConsumerEnhanced do
   end
 
   @impl true
-  def handle_batch(batcher, messages, batch_info, _context) do
+  def handle_batch(batcher, messages, _batch_info, _context) do
     Logger.info("[BATCH] Processing #{length(messages)} messages in #{batcher} batcher")
 
     case batcher do
@@ -133,8 +133,9 @@ defmodule Processor.ConsumerEnhanced do
   defp do_process_with_retry(message, retry_count) do
     try do
       case Jason.decode(message.data) do
-        {:ok, %{"ip" => ip, "risk_score" => score} = data} ->
+        {:ok, %{"ip" => _ip, "risk_score" => _score} = data} ->
           # Simulate processing that might fail
+          Phoenix.PubSub.broadcast(Processor.PubSub, "risk_signals", {:risk_signal, data})
           processed_data =
             data
             |> validate_data()
@@ -210,7 +211,7 @@ defmodule Processor.ConsumerEnhanced do
   defp handle_retry(message, reason, retry_count) when retry_count < @max_retries do
     backoff = @retry_backoff_ms * :math.pow(2, retry_count) |> round()
 
-    Logger.warn("[RETRY] Scheduling retry #{retry_count + 1}/#{@max_retries} in #{backoff}ms: #{inspect(reason)}")
+    Logger.warning("[RETRY] Scheduling retry #{retry_count + 1}/#{@max_retries} in #{backoff}ms: #{inspect(reason)}")
 
     Process.sleep(backoff)
 
@@ -246,7 +247,7 @@ defmodule Processor.ConsumerEnhanced do
   end
 
   defp handle_high_risk_batch(messages) do
-    Logger.warn("[HIGH RISK] Processing #{length(messages)} high risk messages")
+    Logger.warning("[HIGH RISK] Processing #{length(messages)} high risk messages")
 
     # Priority processing for high risk
     Enum.each(messages, fn message ->
@@ -319,7 +320,7 @@ defmodule Processor.ConsumerEnhanced do
   end
 
   # Storage operations with circuit breaker
-  defp store_with_circuit_breaker(data) do
+  defp store_with_circuit_breaker(_data) do
     # Simulate storage operation that might fail
     if :rand.uniform(100) > 95 do  # 5% failure rate for testing
       record_failure()
@@ -337,11 +338,11 @@ defmodule Processor.ConsumerEnhanced do
   end
 
   defp alert_security_team(data) do
-    Logger.warn("[ALERT] Security team notified about high risk: #{inspect(data)}")
+    Logger.warning("[ALERT] Security team notified about high risk: #{inspect(data)}")
   end
 
   defp store_high_risk_event(data) do
-    Logger.warn("[STORAGE] Storing high risk event: #{inspect(data)}")
+    Logger.warning("[STORAGE] Storing high risk event: #{inspect(data)}")
   end
 
   defp store_to_dead_letter_queue(message) do
