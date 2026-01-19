@@ -10,7 +10,7 @@ defmodule Processor.Application do
     children = [
       # Starts a worker by calling: Processor.Worker.start_link(arg)
       # {Processor.Worker, arg}
-      Processor.Consumer
+      {Processor.SupervisorEnhanced, []}
     ]
 
     # See https://hexdocs.pm/elixir/Supervisor.html
